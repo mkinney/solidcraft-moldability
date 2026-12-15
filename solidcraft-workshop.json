@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "moldability",
+  "name": "Moldability",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.60.2",
+  "summary": "Mold checks for cast and molded parts: draft, undercuts, wall thickness, corners, ribs and bosses.",
+  "description": "README.md",
+  "category": "productivity",
+  "tags": ["molding", "casting", "injection-molding", "draft", "dfm"],
+  "permissions": ["commands:file", "files:read", "files:write"],
+  "files": [
+    { "asset": "moldability-0.1.0.zip", "role": "package" }
+  ]
+}
