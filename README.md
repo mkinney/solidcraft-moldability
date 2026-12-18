@@ -6,8 +6,10 @@ gravity casting. Each finding is a row in the docked **Moldability** panel; clic
 selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
 over the network.
 
-It only checks the part. It does not make a mold (parting surface, core and cavity, sprue, runners):
-that is for a mold-maker plugin.
+It checks the part, and two buttons add missing draft and round sharp inside corners. **Make
+mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, vents, ejector and
+dowel holes) for the injection machine chosen in Settings, or a gravity mold, and refuses one that
+does not fit the machine. It does not make a mold with slides or a shaped parting surface.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -15,25 +17,46 @@ it with SolidCraft headless and publishes it, plus this README, the changelog an
 code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
 CamCraftLabs.
 
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+
+| | |
+|---|---|
+| ![Draft finding: the faces without enough draft marked on the model](docs/images/06-draft-marked-on-model.png) | ![Undercut finding: the faces the pull cannot release marked on the model](docs/images/07-undercut-marked-on-model.png) |
+| Faces without enough draft. | Faces that the pull cannot release. |
+| ![Wall finding: the thin wall marked on the model](docs/images/08-thin-wall-marked-on-model.png) | ![A clean part: no problems found](docs/images/09-clean-part-no-problems.png) |
+| A wall thinner than the material's range. | A part with nothing to fix. |
+
+The pictures are from SolidCraft 0.65.0 (macOS) with the plugin at v0.1.0, on sample parts checked
+with the dialog's defaults (injection, PP, pull +Z).
+
 ## Install
 
-You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`; it is built
-and tested with SolidCraft 0.60.2).
+You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
-2. Choose **Install from GitHub** and paste `mkinney/solidcraft-moldability`.
+2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.
    To pin a version, paste `mkinney/solidcraft-moldability@v0.1.0`.
-3. Review the package. SolidCraft downloads the release's one `.zip`, checks it against the
+
+   ![The install dialog with mkinney/solidcraft-moldability](docs/images/02-install-from-github.png)
+
+3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for: the `file` command group
    (to export the design to STEP), one folder, `work-folder-for-step-export`, with read and write
    access, and its fuel and memory. For the folder, choose an empty folder of your own, for example
    `Documents/SolidCraft/moldability-work`.
+
+   ![The review screen: what the plugin asks for](docs/images/03-permission-screen.png)
+
 4. Choose **Install**. The **Moldability** button appears on the **Inspect** tab of the ribbon; no
    restart.
 
 Or download `moldability-<version>.zip` from the
 [latest release](https://github.com/mkinney/solidcraft-moldability/releases/latest) (do not unzip
-it) and use **Install plugin…** on the same page.
+it) and use **Install plugin…** on the same page. Every SolidCraft build this plugin supports
+offers the **Install from URL…** form (0.52.0 and later); the Mac App Store build is the one
+exception: it installs from a `.zip` the user picks only, because App Review guideline 2.5.2 bars
+downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_install.rs`,
+`from_addresses()`, issue #26091).
 
 ## Use it
 
@@ -41,12 +64,25 @@ it) and use **Install plugin…** on the same page.
 2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
    or a gravity casting process), the material, the pull direction (the way the moving half leaves
    the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
-   an optional texture depth. The defaults are the command-line tool's: injection, PP, pull +Z.
+   an optional texture depth, and the side actions: the ways slides leave the part, across the
+   pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
+   PP, pull +Z, no side action.
+   For another direction, set the pull to **From a picked face or edge** and click one flat face
+   (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
+   +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
+   **Settings** shows; to turn a pull the other way, change their signs there.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
-   and the first fix.
+   and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
+   (`costly`: each kind of costly finding takes points), or no score when the part cannot be made
+   as designed. The score is this plugin's own scale, not an industry standard or a price.
 4. Click a finding: SolidCraft selects and frames its faces.
 5. **Check again** checks with the same settings; **Settings** opens the dialog again.
+6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.
+   **Round corners** rounds the sharp inside corners with the smallest radius the rule accepts. Each
+   press is one step: **Undo** takes it back. The part is checked again after it; when a finding
+   would still be there, or a new one would appear, the change is deleted and the panel says why.
+   A design with more than one body is not changed.
 
 When a check cannot run (an empty design, a refused folder, a design too large), the panel says
 what went wrong and what to do.
@@ -62,12 +98,23 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-DRAFT-TEXTURE` | Textured face without extra draft | As MOLD-DRAFT, on textured faces, with 1.5 degree more per 0.025 mm of texture depth |
 | `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
 | `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
+| `MOLD-SIDE-ACTION` | Undercut formed by a side action | An undercut that a side action named in the dialog frees: the part can be made, with a slide. The finding gives the slide's travel and its angle pin (20 degrees) and heel block (22 degrees) |
 | `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
-| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall |
-| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall |
+| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
+
+Below the findings, the **Hints** table gives advice for injection molding, each hint with its
+rule and the book it comes from. They come from an estimate of how the plastic fills the part
+from the gate, not from a flow simulation. A click on a hint selects its faces.
+
+| Rule | Hint |
+|---|---|
+| `MOLD-GATE` | Where to gate: the thickest section, near the middle of the part, off textured faces |
+| `MOLD-WELD` | A weld line, where two flow fronts meet: behind a hole, round a boss's core hole, or between two gates, with its distance from the gate. Vent there, or move the gate so the line lands in a low-stress, hidden place |
+| `MOLD-VENT` | The last place to fill, where the air is trapped: put a vent there |
 
 Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or `gravity-plaster`,
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
@@ -79,18 +126,20 @@ mold or tool), plus `MOLD-UNDERCUT`.
 
 ## Limits
 
-- One flat parting plane, square to the pull. Side actions and stepped parting lines are not
-  modelled.
-- The pull is one of the six axes in the dialog; another direction is a `mold check --pull x,y,z`
-  with the command-line tool.
+- One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side
+  action counts only where the dialog names it; the plugin does not choose one.
+- The pull is one of the six axes, typed x,y,z numbers, or the direction of one picked flat face
+  or straight edge. The check does not look for a better direction by itself.
 - Thickness and draft come from points sampled on the surface: a face smaller than the spacing can
   be missed.
-- Rib spacing is not checked. A boss merged with a wall or rib is not found as a boss; it can show
-  as `MOLD-THICK`.
-- The panel does not notice a change to the design: press **Check again** after an edit.
+- Rib spacing is checked between parallel ribs only; the space between a rib and a wall is not
+  checked. A boss joined to a wall or rib is found when it goes at least half round.
+- After an edit the panel says the check is out of date; press **Check again**. A change that
+  leaves every body's volume, area and bounding box as they were is not noticed.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
   very large design is refused with a message and can be checked with the command-line tool.
-- The fix of each finding is advice. The plugin changes nothing in the design.
+- Only draft and sharp inside corners have a fix button; the other fixes are advice. A radius that
+  is too small is changed in its own feature.
 
 ## Updates
 
@@ -110,8 +159,10 @@ The plugin runs in [SolidCraft](https://solidcraft.io/)
 This plugin is independent: it is not made, reviewed or endorsed by SolidCraft's makers, Tangency
 Labs.
 
-There is no web version of the mold checks yet; outside SolidCraft they run as the `mold check`
-command-line tool and MCP server of CamCraftLabs (`crates/mold`, guide in `docs/mold.md`).
+Outside SolidCraft the same checks run in the browser on a STEP or STL file, at
+[labs.craftydevs.org/moldability](https://labs.craftydevs.org/moldability/) (nothing is uploaded),
+and as the `mold check` command-line tool and MCP server of CamCraftLabs (`crates/mold`, guide in
+`docs/mold.md`).
 
 ## Releasing (maintainers)
 
