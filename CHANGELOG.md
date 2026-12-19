@@ -5,6 +5,23 @@ release notes and refuses a tag without one.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+New checks for core pins, snap fits, holes, outside corners, warp and casting hot spots, more plastics, and a better gate in Make mold.
+
+- New check: a round hole too deep for its core pin (MOLD-CORE-PIN). A blind hole is costly over 3 x its diameter (over 2 x below 12.7 mm), a through hole over 6 x (CamCraftLabs#621).
+- New check: the bending strain of a snap-fit arm (MOLD-SNAP). Give the faces of each arm in the new **Snap-fit arms** field. ABS, polycarbonate and nylon have a limit; for other plastics a note shows the strain (CamCraftLabs#615).
+- New check: a hole too near the edge of the part or another hole (MOLD-HOLE-EDGE), a note, and costly in a glass-filled nylon (CamCraftLabs#613).
+- New check: an outside corner that leaves a thick lump behind a rounded inside corner (MOLD-CORNER). **Round corners** now rounds the outside corner too (CamCraftLabs#614).
+- New check: warp of a long part in a glass-filled plastic (MOLD-SHRINK-ANISO), which shrinks less along the flow than across it (CamCraftLabs#645).
+- New check: molded lettering (MOLD-TEXT). A logo or label that is too high, too steep or too thin in its strokes gets one note, not one finding per letter (CamCraftLabs#620).
+- New check for gravity casting: hot spots where walls meet (CAST-JUNCTION), where the metal freezes last and can shrink inside (CamCraftLabs#646).
+- New materials: acetal, nylon 6 and 66 (plain and glass-filled), polycarbonate and TPU (CamCraftLabs#628).
+- **Make mold** chooses the gate from the part, shows the place and the reason, and notes the weld-line risk behind each hole (CamCraftLabs#578).
+- **Make mold** takes the gate type: edge, fan, tab or tunnel (CamCraftLabs#577), or a pin gate with a three-plate mold (CamCraftLabs#608).
+- Fixed: the status after a fix or **Make mold** lost its last sentence or left an empty row (CamCraftLabs#607).
+- The update needs no new SolidCraft permission.
+
 ## [0.1.1] - 2026-12-17
 
 Fixes, more checks, a score, and Make mold; tested with SolidCraft 0.67.0.
