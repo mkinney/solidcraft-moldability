@@ -6,4 +6,4 @@
 # put that merge commit here, add the CHANGELOG.md section, then push the tag.
 repository = "mkinney/CamCraftLabs"
 # All zeros until the first release: the workflow refuses it.
-commit = "2b4a8027bb362fc84a66d37e916fa008f0e167d7"
+commit = "7f9aa5b5c08f7af930834a699d0ca9291093d997"
