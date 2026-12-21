@@ -3,7 +3,7 @@
   "id": "moldability",
   "name": "Moldability",
   "kind": "plugin",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "licence": "Apache-2.0",
   "min_app_version": "0.60.2",
   "summary": "Checks injection, rotational, rubber and cast parts: draft, undercuts, walls, corners, ribs, bosses, holes, threads, snap fits, living hinges.",
@@ -12,7 +12,7 @@
   "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm", "mold-design", "parting-line", "undercut"],
   "permissions": ["commands:file", "files:read", "files:write"],
   "files": [
-    { "asset": "moldability-0.3.1.zip", "role": "package" },
+    { "asset": "moldability-0.3.2.zip", "role": "package" },
     { "path": "docs/cover.png", "role": "image" },
     { "path": "docs/images/07-undercut-marked-on-model.png", "role": "image" },
     { "path": "docs/images/06-draft-marked-on-model.png", "role": "image" },
